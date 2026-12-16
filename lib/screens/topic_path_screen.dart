@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/drill.dart';
+import '../models/drill_type.dart';
 import '../models/topic.dart';
 import '../theme/app_colors.dart';
+import 'coming_soon_screen.dart';
 import 'drill_screen.dart';
 
 /// Screen 3. Shows the four drills of a topic as a vertical path.
@@ -25,7 +27,11 @@ class TopicPathScreen extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => DrillScreen(drill: drill)),
+                  MaterialPageRoute(
+                    builder: (_) => drill.type == DrillType.flip
+                        ? DrillScreen(drill: drill)
+                        : ComingSoonScreen(drill: drill),
+                  ),
                 );
               },
             ),
@@ -45,24 +51,31 @@ class _DrillNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The circle and its title are both tappable.
     return Center(
-      child: Column(
-        children: [
-          InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: const CircleAvatar(
-              radius: 40,
-              backgroundColor: AppColors.primary,
-              child: Icon(Icons.play_arrow, size: 40, color: Colors.white),
-            ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            children: [
+              const CircleAvatar(
+                radius: 40,
+                backgroundColor: AppColors.primary,
+                child: Icon(Icons.play_arrow, size: 40, color: Colors.white),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                drill.title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            drill.title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-        ],
+        ),
       ),
     );
   }

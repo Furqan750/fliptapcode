@@ -2,6 +2,7 @@ import '../models/drill.dart';
 import '../models/drill_step.dart';
 import '../models/drill_type.dart';
 import '../models/topic.dart';
+import 'loops_flip_drill.dart';
 
 // PLACEHOLDER data for Stage 1. The real questions arrive in Stage 6.
 
@@ -31,7 +32,8 @@ final List<Topic> placeholderTopics = [
     id: 'loops',
     title: 'Loops and termination',
     description: 'Will the loop ever stop?',
-    drills: _makeDrills('loops'),
+    // the first drill (flip) is the real one, the rest are placeholders
+    drills: [loopsFlipDrill, ..._makeDrills('loops').skip(1)],
   ),
   Topic(
     id: 'pointers',
