@@ -53,3 +53,4 @@ key.properties
 *.keystore
 /release/
 /tool/out/
+/android/build/
