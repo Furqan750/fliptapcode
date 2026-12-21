@@ -19,6 +19,22 @@ class DrillHeader extends StatelessWidget {
   final int secondsLeft;
   final VoidCallback onClose;
 
+  /// A heart that swaps with a small scale animation when it is lost:
+  /// red and filled becomes grey and empty.
+  Widget _buildHeart(bool full) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      transitionBuilder: (child, animation) =>
+          ScaleTransition(scale: animation, child: child),
+      child: Icon(
+        full ? Icons.favorite : Icons.favorite_border,
+        key: ValueKey(full), // a new key tells the switcher to animate
+        color: full ? AppColors.error : Colors.black38,
+        size: 30,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // The last 10 seconds turn red and the number pulses (grows) each second.
@@ -48,12 +64,7 @@ class DrillHeader extends StatelessWidget {
           children: [
             Row(
               children: [
-                for (var i = 0; i < maxHearts; i++)
-                  Icon(
-                    i < hearts ? Icons.favorite : Icons.favorite_border,
-                    color: AppColors.error,
-                    size: 30,
-                  ),
+                for (var i = 0; i < maxHearts; i++) _buildHeart(i < hearts),
               ],
             ),
             AnimatedScale(

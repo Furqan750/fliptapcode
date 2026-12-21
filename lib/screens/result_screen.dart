@@ -47,6 +47,7 @@ class ResultScreen extends StatelessWidget {
     final passed = session.passed;
     final color = passed ? AppColors.success : AppColors.error;
     final next = _nextDrill;
+    final xp = xpFor(passed, session.wrongCount);
     // Same lock check as the topic path (a pass always opens the next drill).
     final nextOpen =
         next != null &&
@@ -62,10 +63,18 @@ class ResultScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Icon(
-            passed ? Icons.emoji_events : Icons.sentiment_dissatisfied,
-            size: 96,
-            color: color,
+          // the icon pops in (elasticOut gives a small bounce)
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.elasticOut,
+            builder: (context, value, child) =>
+                Transform.scale(scale: value, child: child),
+            child: Icon(
+              passed ? Icons.emoji_events : Icons.sentiment_dissatisfied,
+              size: 96,
+              color: color,
+            ),
           ),
           const SizedBox(height: 12),
           Text(
@@ -78,6 +87,8 @@ class ResultScreen extends StatelessWidget {
             ),
           ),
           Text(_reason(), textAlign: TextAlign.center),
+          const SizedBox(height: 12),
+          _buildXp(xp),
           const SizedBox(height: 24),
           _StatRow(
             label: 'Correct answers',
@@ -145,6 +156,23 @@ class ResultScreen extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  /// "+N XP" counting up from 0 (+0 XP after a failed drill).
+  Widget _buildXp(int xp) {
+    return TweenAnimationBuilder<int>(
+      tween: IntTween(begin: 0, end: xp),
+      duration: const Duration(milliseconds: 800),
+      builder: (context, value, _) => Text(
+        '+$value XP',
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: AppColors.accent,
+        ),
       ),
     );
   }

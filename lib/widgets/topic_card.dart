@@ -28,10 +28,17 @@ class TopicCard extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child: Row(
             children: [
-              const CircleAvatar(
-                radius: 26,
-                backgroundColor: AppColors.primary,
-                child: Icon(Icons.code, color: Colors.white),
+              // the icon flies to the topic path screen (same Hero tag)
+              Hero(
+                tag: 'topic-${topic.id}',
+                child: const Material(
+                  color: Colors.transparent,
+                  child: CircleAvatar(
+                    radius: 26,
+                    backgroundColor: AppColors.primary,
+                    child: Icon(Icons.code, color: Colors.white),
+                  ),
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(

@@ -5,6 +5,7 @@ import '../models/attempt_record.dart';
 import '../models/topic.dart';
 import '../services/attempt_store.dart';
 import '../services/progress_stats.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/stats_row.dart';
 import '../widgets/topic_card.dart';
 import 'drill_screen.dart';
@@ -130,6 +131,18 @@ class _HomeScreenState extends State<HomeScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // small header with the logo
+        const Row(
+          children: [
+            AppLogo(size: 40),
+            SizedBox(width: 12),
+            Text(
+              'Flip Tap Code',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
         const Text(
           'Pick a topic',
           style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),

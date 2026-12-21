@@ -77,6 +77,30 @@ class _TopicPathScreenState extends State<TopicPathScreen> {
     }
   }
 
+  /// Big topic icon (it arrives from the Home card with a Hero) and the
+  /// topic description.
+  Widget _buildHeader(Topic topic) {
+    return Row(
+      children: [
+        Hero(
+          tag: 'topic-${topic.id}',
+          child: const Material(
+            color: Colors.transparent,
+            child: CircleAvatar(
+              radius: 32,
+              backgroundColor: AppColors.primary,
+              child: Icon(Icons.code, size: 32, color: Colors.white),
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Text(topic.description, style: const TextStyle(fontSize: 18)),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final topic = widget.topic;
@@ -87,6 +111,8 @@ class _TopicPathScreenState extends State<TopicPathScreen> {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
+          _buildHeader(topic),
+          const SizedBox(height: 16),
           // The Learn node comes first and is never locked.
           _PathNode(
             title: 'Learn first',
