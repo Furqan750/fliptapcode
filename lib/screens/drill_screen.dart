@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../models/drill.dart';
@@ -32,40 +30,24 @@ class DrillScreen extends StatefulWidget {
 
 class _DrillScreenState extends State<DrillScreen> {
   late final DrillSession _session = DrillSession(widget.drill);
+  // The latest seconds left. A plain field: the CountdownTimer widget does the
+  // per-second rebuilds, so this screen is NOT rebuilt every second.
   late int _secondsLeft = widget.drill.timeLimitSeconds;
-  Timer? _timer;
+  bool _quitOpen = false; // the quit dialog pauses the clock
   bool _leaving = false; // stops a double tap from opening Result twice
 
   // Kept so the panel can slide away without its text changing.
   DrillStep? _feedbackStep;
   bool _feedbackCorrect = false;
 
-  @override
-  void initState() {
-    super.initState();
-    if (!widget.drill.comingSoon) _startTimer();
+  void _onSecondChanged(int secondsLeft) {
+    if (!_leaving) _secondsLeft = secondsLeft;
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _startTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _onTick());
-  }
-
-  void _onTick() {
-    if (_session.answered) return; // timer is paused while feedback shows
-    setState(() => _secondsLeft--);
-    if (_secondsLeft <= 0) {
-      _session.markTimedOut();
-      _goToResult();
-    } else if (_secondsLeft <= 10) {
-      HapticService.tick();
-    }
+  void _onTimeUp() {
+    if (_leaving) return;
+    _session.markTimedOut();
+    _goToResult();
   }
 
   void _onAnswered(bool correct) {
@@ -92,7 +74,6 @@ class _DrillScreenState extends State<DrillScreen> {
   Future<void> _goToResult() async {
     if (_leaving) return;
     _leaving = true;
-    _timer?.cancel();
     final seconds = widget.drill.timeLimitSeconds - _secondsLeft;
 
     try {
@@ -119,13 +100,16 @@ class _DrillScreenState extends State<DrillScreen> {
   }
 
   Future<void> _askQuit() async {
-    _timer?.cancel(); // pause the clock while the dialog is open
+    if (_quitOpen) return;
+    setState(
+      () => _quitOpen = true,
+    ); // pause the clock while the dialog is open
     final quit = await showQuitDialog(context);
     if (!mounted) return;
     if (quit == true) {
       Navigator.pop(context);
-    } else if (!_leaving) {
-      _startTimer();
+    } else {
+      setState(() => _quitOpen = false);
     }
   }
 
@@ -153,7 +137,10 @@ class _DrillScreenState extends State<DrillScreen> {
                       progress: _session.progress,
                       hearts: _session.hearts,
                       maxHearts: _session.maxHearts,
-                      secondsLeft: _secondsLeft,
+                      totalSeconds: widget.drill.timeLimitSeconds,
+                      paused: answered || _quitOpen || _leaving,
+                      onSecondChanged: _onSecondChanged,
+                      onTimeUp: _onTimeUp,
                       onClose: _askQuit,
                     ),
                   ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
+import 'countdown_timer.dart';
 
 /// Top row of the drill screen: close button, progress bar, hearts, timer.
 class DrillHeader extends StatelessWidget {
@@ -9,14 +10,20 @@ class DrillHeader extends StatelessWidget {
     required this.progress,
     required this.hearts,
     required this.maxHearts,
-    required this.secondsLeft,
+    required this.totalSeconds,
+    required this.paused,
+    required this.onSecondChanged,
+    required this.onTimeUp,
     required this.onClose,
   });
 
   final double progress;
   final int hearts;
   final int maxHearts;
-  final int secondsLeft;
+  final int totalSeconds;
+  final bool paused;
+  final void Function(int secondsLeft) onSecondChanged;
+  final VoidCallback onTimeUp;
   final VoidCallback onClose;
 
   /// A heart that swaps with a small scale animation when it is lost:
@@ -37,9 +44,6 @@ class DrillHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The last 10 seconds turn red and the number pulses (grows) each second.
-    final urgent = secondsLeft <= 10;
-
     return Column(
       children: [
         Row(
@@ -67,26 +71,11 @@ class DrillHeader extends StatelessWidget {
                 for (var i = 0; i < maxHearts; i++) _buildHeart(i < hearts),
               ],
             ),
-            AnimatedScale(
-              scale: urgent && secondsLeft.isOdd ? 1.25 : 1.0,
-              duration: const Duration(milliseconds: 200),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.timer,
-                    color: urgent ? AppColors.error : AppColors.primary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${secondsLeft}s',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: urgent ? AppColors.error : AppColors.primary,
-                    ),
-                  ),
-                ],
-              ),
+            CountdownTimer(
+              totalSeconds: totalSeconds,
+              paused: paused,
+              onSecondChanged: onSecondChanged,
+              onTimeUp: onTimeUp,
             ),
           ],
         ),
