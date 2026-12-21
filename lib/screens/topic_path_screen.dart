@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/drill.dart';
 import '../models/topic.dart';
 import '../theme/app_colors.dart';
 import 'drill_screen.dart';
+import 'lesson_screen.dart';
 
-/// Screen 3. Shows the four drills of a topic as a vertical path.
-/// Everything is open for now. Locking comes in a later stage.
+/// Screen 3. Shows the lesson and the four drills of a topic as a vertical
+/// path. Everything is open for now. Locking comes in a later stage.
 class TopicPathScreen extends StatelessWidget {
   const TopicPathScreen({super.key, required this.topic});
 
@@ -14,14 +14,35 @@ class TopicPathScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lesson = topic.lesson;
+
     return Scaffold(
       appBar: AppBar(title: Text(topic.title)),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
+          // The Learn node comes first and is never locked.
+          _PathNode(
+            title: 'Learn first',
+            icon: Icons.menu_book,
+            color: AppColors.accent,
+            soon: lesson == null,
+            onTap: lesson == null
+                ? null
+                : () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => LessonScreen(lesson: lesson),
+                    ),
+                  ),
+          ),
+          const SizedBox(height: 24),
           for (final drill in topic.drills) ...[
-            _DrillNode(
-              drill: drill,
+            _PathNode(
+              title: drill.title,
+              icon: Icons.play_arrow,
+              color: AppColors.primary,
+              soon: drill.comingSoon,
               onTap: () {
                 Navigator.push(
                   context,
@@ -39,11 +60,25 @@ class TopicPathScreen extends StatelessWidget {
   }
 }
 
-class _DrillNode extends StatelessWidget {
-  const _DrillNode({required this.drill, required this.onTap});
+/// A round button with a title under it (used for Learn and for drills).
+class _PathNode extends StatelessWidget {
+  const _PathNode({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.soon,
+    required this.onTap,
+  });
 
-  final Drill drill;
-  final VoidCallback onTap;
+  final String title;
+  final IconData icon;
+  final Color color;
+
+  /// Not written yet: shown grey with a "Soon" label.
+  final bool soon;
+
+  /// null = nothing happens on tap.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -58,24 +93,18 @@ class _DrillNode extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 40,
-                backgroundColor: drill.comingSoon
-                    ? Colors.black26
-                    : AppColors.primary,
-                child: const Icon(
-                  Icons.play_arrow,
-                  size: 40,
-                  color: Colors.white,
-                ),
+                backgroundColor: soon ? Colors.black26 : color,
+                child: Icon(icon, size: 40, color: Colors.white),
               ),
               const SizedBox(height: 8),
               Text(
-                drill.title,
+                title,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              if (drill.comingSoon)
+              if (soon)
                 const Text('Soon', style: TextStyle(color: Colors.black54)),
             ],
           ),

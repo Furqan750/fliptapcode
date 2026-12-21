@@ -34,6 +34,17 @@ explanation, skill tag (for example "Loop condition", "Pointer re-linking", "Rec
 8. Settings: vibration on/off, reset progress (with confirm dialog).
 Bottom navigation bar: Home, Progress, Settings.
 
+## Learn
+Each topic can have a short lesson that the student reads before the drills.
+- The topic path shows a "Learn first" node above the four drills. It is never locked.
+  A topic without a lesson shows it greyed with "Soon".
+- A lesson is a few swipeable cards. Each card has a title, 2-3 short sentences and an
+  example code box. The student presses "Next step" to run the code one line at a time:
+  the current line is highlighted and the variables are shown after each step.
+- The last page says "Ready to practise?" with a "Start practice" button.
+- After a failed drill, the Result screen offers "Review lesson".
+- Lessons are Dart constants, like the drills. No database is used.
+
 ## Game rules
 - 3 hearts per drill; a wrong step costs one. At 0 the drill is failed.
 - 45 second timer; light pulse each second in the last 10. At 0 the drill is failed.

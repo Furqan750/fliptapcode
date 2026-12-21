@@ -1,4 +1,5 @@
 import 'drill.dart';
+import 'lesson.dart';
 
 /// A group of four drills about one subject.
 class Topic {
@@ -7,6 +8,7 @@ class Topic {
     required this.title,
     required this.description,
     required this.drills,
+    this.lesson,
   });
 
   /// Short unique id, e.g. "loops".
@@ -20,4 +22,7 @@ class Topic {
 
   /// The four drills (one per drill type).
   final List<Drill> drills;
+
+  /// The lesson shown before the drills. null = not written yet ("Soon").
+  final Lesson? lesson;
 }

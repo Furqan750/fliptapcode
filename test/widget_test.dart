@@ -126,7 +126,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pointers and references'));
     await tester.pumpAndSettle();
-    expect(find.text('Soon'), findsNWidgets(4));
+    expect(find.text('Soon'), findsNWidgets(5)); // Learn + 4 drills
 
     await tester.tap(find.text('Flip drill'));
     await tester.pumpAndSettle();

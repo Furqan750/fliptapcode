@@ -5,6 +5,7 @@ import '../models/topic.dart';
 import 'loops_bug_drill.dart';
 import 'loops_drag_drill.dart';
 import 'loops_flip_drill.dart';
+import 'loops_lesson.dart';
 import 'loops_order_drill.dart';
 
 // Placeholder drills for the topics that are not written yet.
@@ -38,6 +39,7 @@ final List<Topic> placeholderTopics = [
     description: 'Will the loop ever stop?',
     // the four real drills of this topic
     drills: [loopsFlipDrill, loopsDragDrill, loopsOrderDrill, loopsBugDrill],
+    lesson: loopsLesson,
   ),
   Topic(
     id: 'pointers',

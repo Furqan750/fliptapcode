@@ -5,6 +5,7 @@ import '../models/topic.dart';
 import '../services/drill_session.dart';
 import '../theme/app_colors.dart';
 import 'drill_screen.dart';
+import 'lesson_screen.dart';
 import 'replay_screen.dart';
 
 /// Screen 5. Shows the real result of the drill that just ended.
@@ -84,6 +85,20 @@ class ResultScreen extends StatelessWidget {
             onPressed: () => _openDrill(context, drill),
             child: const Text('Try again'),
           ),
+          if (!passed && topic.lesson != null) ...[
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => LessonScreen(lesson: topic.lesson!),
+                  ),
+                );
+              },
+              child: const Text('Review lesson'),
+            ),
+          ],
           if (passed && next != null) ...[
             const SizedBox(height: 12),
             FilledButton(
