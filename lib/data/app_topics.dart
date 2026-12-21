@@ -35,6 +35,7 @@ final List<Topic> appTopics = [
     description: 'Will the loop ever stop?',
     drills: [loopsFlipDrill, loopsDragDrill, loopsOrderDrill, loopsBugDrill],
     lesson: loopsLesson,
+    shortLabel: 'Loops',
   ),
   Topic(
     id: 'pointers',
@@ -47,6 +48,7 @@ final List<Topic> appTopics = [
       pointersBugDrill,
     ],
     lesson: pointersLesson,
+    shortLabel: 'Pointers',
   ),
   Topic(
     id: 'recursion',
@@ -59,6 +61,7 @@ final List<Topic> appTopics = [
       recursionBugDrill,
     ],
     lesson: recursionLesson,
+    shortLabel: 'Recursion',
   ),
   Topic(
     id: 'searching',
@@ -71,6 +74,7 @@ final List<Topic> appTopics = [
       searchingBugDrill,
     ],
     lesson: searchingLesson,
+    shortLabel: 'Search',
   ),
   Topic(
     id: 'structures',
@@ -83,5 +87,6 @@ final List<Topic> appTopics = [
       structuresBugDrill,
     ],
     lesson: structuresLesson,
+    shortLabel: 'Structures',
   ),
 ];
