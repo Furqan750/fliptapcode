@@ -73,7 +73,7 @@ void main() {
     await tester.pumpWidget(const FlipTapCodeApp());
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Recursion and call stack'));
+    await tester.tap(find.text('Data structures'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Learn first')); // does nothing

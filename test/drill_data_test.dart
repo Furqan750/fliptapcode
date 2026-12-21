@@ -11,7 +11,7 @@ void main() {
         if (!drill.comingSoon) drill,
   ];
 
-  test('the loops and pointers topics have their four real drills each', () {
+  test('the first four topics have their four real drills each', () {
     final ids = realDrills.map((d) => d.id).toList();
     expect(ids, [
       'loops_flip',
@@ -22,11 +22,19 @@ void main() {
       'pointers_drag',
       'pointers_order',
       'pointers_bug',
+      'recursion_flip',
+      'recursion_drag',
+      'recursion_order',
+      'recursion_bug',
+      'searching_flip',
+      'searching_drag',
+      'searching_order',
+      'searching_bug',
     ]);
   });
 
   test('drills in the other topics are coming soon', () {
-    for (final topic in appTopics.skip(2)) {
+    for (final topic in appTopics.skip(4)) {
       expect(topic.drills.every((d) => d.comingSoon), isTrue);
     }
   });
@@ -51,6 +59,14 @@ void main() {
           'Pointer re-linking',
           'Null check',
           'Reference vs copy',
+          'Recursive base case',
+          'Recursive step',
+          'Call stack',
+          'Return value',
+          'Linear scan',
+          'Binary search',
+          'Swap and compare',
+          'Sorted requirement',
         };
         for (final step in drill.steps) {
           expect(allowed, contains(step.skill));

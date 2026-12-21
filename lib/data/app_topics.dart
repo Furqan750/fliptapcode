@@ -12,9 +12,19 @@ import 'pointers_drag_drill.dart';
 import 'pointers_flip_drill.dart';
 import 'pointers_lesson.dart';
 import 'pointers_order_drill.dart';
+import 'recursion_bug_drill.dart';
+import 'recursion_drag_drill.dart';
+import 'recursion_flip_drill.dart';
+import 'recursion_lesson.dart';
+import 'recursion_order_drill.dart';
+import 'searching_bug_drill.dart';
+import 'searching_drag_drill.dart';
+import 'searching_flip_drill.dart';
+import 'searching_lesson.dart';
+import 'searching_order_drill.dart';
 
-// All topics of the app. Loops and Pointers are finished; the other three
-// still use placeholder drills that show "Coming soon".
+// All topics of the app. The first four are finished; Data structures
+// still uses placeholder drills that show "Coming soon".
 
 /// Builds the four placeholder drills (one per type) for a topic.
 List<Drill> _makeDrills(String topicId) {
@@ -63,13 +73,25 @@ final List<Topic> appTopics = [
     id: 'recursion',
     title: 'Recursion and call stack',
     description: 'Trace every call and return.',
-    drills: _makeDrills('recursion'),
+    drills: [
+      recursionFlipDrill,
+      recursionDragDrill,
+      recursionOrderDrill,
+      recursionBugDrill,
+    ],
+    lesson: recursionLesson,
   ),
   Topic(
     id: 'searching',
     title: 'Searching and sorting',
     description: 'Step through the classic algorithms.',
-    drills: _makeDrills('searching'),
+    drills: [
+      searchingFlipDrill,
+      searchingDragDrill,
+      searchingOrderDrill,
+      searchingBugDrill,
+    ],
+    lesson: searchingLesson,
   ),
   Topic(
     id: 'structures',

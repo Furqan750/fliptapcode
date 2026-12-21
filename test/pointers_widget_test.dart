@@ -59,14 +59,14 @@ void main() {
     expect(find.text('p = node 2'), findsOneWidget); // the variable chip
   });
 
-  testWidgets('the Recursion topic still shows Soon', (tester) async {
+  testWidgets('the Data structures topic still shows Soon', (tester) async {
     tester.view.physicalSize = const Size(800, 1800);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const FlipTapCodeApp());
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Recursion and call stack'));
+    await tester.tap(find.text('Data structures'));
     await tester.pumpAndSettle();
 
     expect(find.text('Soon'), findsNWidgets(5)); // Learn + 4 drills

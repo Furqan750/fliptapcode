@@ -12,7 +12,7 @@ void main() {
   });
 
   test('other topics have no lesson yet', () {
-    for (final topic in appTopics.skip(2)) {
+    for (final topic in appTopics.skip(4)) {
       expect(topic.lesson, isNull);
     }
   });
