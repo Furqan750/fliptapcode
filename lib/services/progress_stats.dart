@@ -47,6 +47,24 @@ class ProgressStats {
     return streak;
   }
 
+  /// Ids of drills that were passed at least once.
+  Set<String> get passedDrillIds => {
+    for (final a in attempts)
+      if (a.passed) a.drillId,
+  };
+
+  /// How many drills of [topic] were passed at least once.
+  int passedCount(Topic topic) {
+    final passed = passedDrillIds;
+    return topic.drills.where((d) => passed.contains(d.id)).length;
+  }
+
+  /// The first drill is always open. Drill k opens when drill k-1 was passed.
+  bool isUnlocked(Topic topic, int drillIndex) {
+    if (drillIndex <= 0) return true;
+    return passedDrillIds.contains(topic.drills[drillIndex - 1].id);
+  }
+
   /// Correct / (correct + wrong) over all attempts of a topic (0.0 to 1.0),
   /// or null if nothing was answered.
   double? accuracyOfTopic(String topicId) {

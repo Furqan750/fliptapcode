@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:fliptapcode/services/attempt_store.dart';
+import 'package:fliptapcode/data/app_topics.dart';
 import 'package:fliptapcode/main.dart';
 
 import 'test_topic.dart';
@@ -25,6 +26,8 @@ void main() {
   testWidgets('searching bug drill: all correct taps reach Passed', (
     tester,
   ) async {
+    // the bug drill is 4th, so the first three must be passed
+    await savePassedDrills(appTopics.firstWhere((t) => t.id == 'searching'), 3);
     await openSearchingTopic(tester);
     await tester.tap(find.text('Find the search bug'));
     await tester.pumpAndSettle();

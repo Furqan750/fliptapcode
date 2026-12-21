@@ -57,20 +57,22 @@ void main() {
   });
 
   testWidgets('Practice weak topic opens the weakest drill', (tester) async {
-    // Loops 100%. Recursion 50% (order drill 25% is its weakest drill).
+    // Loops 100%. Recursion 57% (order drill 25% is its weakest drill).
     await attemptStore.saveAttempt(_seed('loops', 'loops_flip', 4, 0));
-    await attemptStore.saveAttempt(_seed('recursion', 'recursion_order', 1, 3));
+    // drills must be passed to unlock the next one (drag passed, no answers)
+    await attemptStore.saveAttempt(_seed('recursion', 'recursion_drag', 0, 0));
+    await attemptStore.saveAttempt(_seed('recursion', 'recursion_order', 1, 2));
     await attemptStore.saveAttempt(_seed('recursion', 'recursion_flip', 3, 1));
     await openHome(tester);
 
-    expect(find.text('Accuracy: 100%'), findsOneWidget);
-    expect(find.text('Accuracy: 50%'), findsOneWidget);
+    expect(find.textContaining('Accuracy: 100%'), findsOneWidget);
+    expect(find.textContaining('Accuracy: 57%'), findsOneWidget);
 
     await tester.tap(find.text('Practice weak topic'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(
-      find.text('Weakest topic: Recursion and call stack (50% accuracy)'),
+      find.text('Weakest topic: Recursion and call stack (57% accuracy)'),
       findsOneWidget,
     );
 
@@ -108,7 +110,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('15 XP'), findsOneWidget);
     expect(find.text('1 day streak'), findsOneWidget);
-    expect(find.text('Accuracy: 100%'), findsOneWidget);
+    expect(find.textContaining('Accuracy: 100%'), findsOneWidget);
   });
 
   testWidgets('a failed drill is saved with 0 XP', (tester) async {

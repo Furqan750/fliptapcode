@@ -1,19 +1,85 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/attempt_record.dart';
 import '../models/topic.dart';
+import '../services/attempt_store.dart';
+import '../services/progress_stats.dart';
 import '../theme/app_colors.dart';
 import 'drill_screen.dart';
 import 'lesson_screen.dart';
 
+/// How a drill circle looks on the path.
+enum NodeState { passed, open, locked, soon }
+
 /// Screen 3. Shows the lesson and the four drills of a topic as a vertical
-/// path. Everything is open for now. Locking comes in a later stage.
-class TopicPathScreen extends StatelessWidget {
+/// path. Drill 1 is open; the next drill opens when the one before it was
+/// passed once.
+class TopicPathScreen extends StatefulWidget {
   const TopicPathScreen({super.key, required this.topic});
 
   final Topic topic;
 
   @override
+  State<TopicPathScreen> createState() => _TopicPathScreenState();
+}
+
+class _TopicPathScreenState extends State<TopicPathScreen> {
+  ProgressStats _stats = ProgressStats.fromAttempts(const [], DateTime.now());
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStats();
+  }
+
+  Future<void> _loadStats() async {
+    List<AttemptRecord> attempts;
+    try {
+      attempts = await attemptStore.loadAttempts();
+    } catch (_) {
+      attempts = [];
+    }
+    if (!mounted) return;
+    setState(() {
+      _stats = ProgressStats.fromAttempts(attempts, DateTime.now());
+    });
+  }
+
+  /// Opens [page] and refreshes the path when we come back.
+  Future<void> _open(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    if (!mounted) return;
+    await _loadStats();
+  }
+
+  NodeState _stateOf(int index) {
+    final drill = widget.topic.drills[index];
+    if (drill.comingSoon) return NodeState.soon;
+    if (_stats.passedDrillIds.contains(drill.id)) return NodeState.passed;
+    if (_stats.isUnlocked(widget.topic, index)) return NodeState.open;
+    return NodeState.locked;
+  }
+
+  void _tapDrill(int index) {
+    final topic = widget.topic;
+    final drill = topic.drills[index];
+    switch (_stateOf(index)) {
+      case NodeState.locked:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Pass '${topic.drills[index - 1].title}' first."),
+          ),
+        );
+      case NodeState.soon:
+        _open(DrillScreen(drill: drill, topic: topic)); // Coming soon page
+      case NodeState.passed || NodeState.open:
+        _open(DrillScreen(drill: drill, topic: topic));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final topic = widget.topic;
     final lesson = topic.lesson;
 
     return Scaffold(
@@ -26,35 +92,41 @@ class TopicPathScreen extends StatelessWidget {
             title: 'Learn first',
             icon: Icons.menu_book,
             color: AppColors.accent,
-            soon: lesson == null,
+            state: lesson == null ? NodeState.soon : NodeState.open,
             onTap: lesson == null
                 ? null
-                : () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => LessonScreen(lesson: lesson),
-                    ),
-                  ),
+                : () => _open(LessonScreen(lesson: lesson)),
           ),
-          const SizedBox(height: 24),
-          for (final drill in topic.drills) ...[
+          for (var i = 0; i < topic.drills.length; i++) ...[
+            // green line after a passed drill (the Learn node counts as done)
+            _Connector(done: i == 0 || _stateOf(i - 1) == NodeState.passed),
             _PathNode(
-              title: drill.title,
+              title: topic.drills[i].title,
               icon: Icons.play_arrow,
               color: AppColors.primary,
-              soon: drill.comingSoon,
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => DrillScreen(drill: drill, topic: topic),
-                  ),
-                );
-              },
+              state: _stateOf(i),
+              onTap: () => _tapDrill(i),
             ),
-            const SizedBox(height: 24),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// A thin vertical line between two circles.
+class _Connector extends StatelessWidget {
+  const _Connector({required this.done});
+
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 4,
+        height: 24,
+        color: done ? AppColors.success : Colors.black26,
       ),
     );
   }
@@ -66,22 +138,32 @@ class _PathNode extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.color,
-    required this.soon,
+    required this.state,
     required this.onTap,
   });
 
   final String title;
   final IconData icon;
   final Color color;
-
-  /// Not written yet: shown grey with a "Soon" label.
-  final bool soon;
+  final NodeState state;
 
   /// null = nothing happens on tap.
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    var circleColor = color;
+    var circleIcon = icon;
+    if (state == NodeState.passed) {
+      circleColor = AppColors.success;
+      circleIcon = Icons.check;
+    } else if (state == NodeState.locked) {
+      circleColor = Colors.black26;
+      circleIcon = Icons.lock;
+    } else if (state == NodeState.soon) {
+      circleColor = Colors.black26;
+    }
+
     // The circle and its title are both tappable.
     return Center(
       child: InkWell(
@@ -93,8 +175,8 @@ class _PathNode extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 40,
-                backgroundColor: soon ? Colors.black26 : color,
-                child: Icon(icon, size: 40, color: Colors.white),
+                backgroundColor: circleColor,
+                child: Icon(circleIcon, size: 40, color: Colors.white),
               ),
               const SizedBox(height: 8),
               Text(
@@ -104,7 +186,7 @@ class _PathNode extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              if (soon)
+              if (state == NodeState.soon)
                 const Text('Soon', style: TextStyle(color: Colors.black54)),
             ],
           ),

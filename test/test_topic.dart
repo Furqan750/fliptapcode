@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:fliptapcode/models/attempt_record.dart';
 import 'package:fliptapcode/models/drill.dart';
+import 'package:fliptapcode/services/attempt_store.dart';
 import 'package:fliptapcode/models/drill_step.dart';
 import 'package:fliptapcode/models/drill_type.dart';
 import 'package:fliptapcode/models/topic.dart';
@@ -40,4 +42,23 @@ Future<void> openSoonTopic(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(home: TopicPathScreen(topic: soonTopic)));
   await tester.pumpAndSettle();
+}
+
+/// Saves one passed attempt for each drill of [topic] (so all are unlocked
+/// and shown as passed).
+Future<void> savePassedDrills(Topic topic, [int count = 99]) async {
+  for (final drill in topic.drills.take(count)) {
+    await attemptStore.saveAttempt(
+      AttemptRecord(
+        drillId: drill.id,
+        topicId: topic.id,
+        passed: true,
+        correct: 4,
+        wrong: 0,
+        seconds: 10,
+        xp: 15,
+        createdAt: DateTime.now(),
+      ),
+    );
+  }
 }

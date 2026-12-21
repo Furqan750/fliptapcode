@@ -41,6 +41,7 @@ DateTime _daysAgo(int days, {int hour = 10}) {
 }
 
 void main() {
+  unlockTests();
   group('xpFor', () {
     test('10 for a pass, 15 for a perfect pass, 0 for a fail', () {
       expect(xpFor(true, 2), 10);
@@ -255,6 +256,48 @@ void main() {
         _attempt(drillId: 'loops_flip', correct: 3, wrong: 1),
       ]);
       expect(stats.weakestDrill(topic)?.id, 'loops_flip');
+    });
+  });
+}
+
+// ---- drill unlocking ----
+void unlockTests() {
+  final loops = appTopics.first;
+
+  group('passedDrillIds, passedCount and isUnlocked', () {
+    test('fresh: nothing passed, only drill 1 is open', () {
+      final stats = _stats([]);
+      expect(stats.passedDrillIds, isEmpty);
+      expect(stats.passedCount(loops), 0);
+      expect(stats.isUnlocked(loops, 0), isTrue);
+      expect(stats.isUnlocked(loops, 1), isFalse);
+      expect(stats.isUnlocked(loops, 3), isFalse);
+    });
+
+    test('failed attempts do not unlock', () {
+      final stats = _stats([_attempt(passed: false, xp: 0)]);
+      expect(stats.passedCount(loops), 0);
+      expect(stats.isUnlocked(loops, 1), isFalse);
+    });
+
+    test('passing drill 1 opens drill 2 only', () {
+      final stats = _stats([_attempt(), _attempt()]); // passed twice
+      expect(stats.passedDrillIds, {'loops_flip'});
+      expect(stats.passedCount(loops), 1);
+      expect(stats.isUnlocked(loops, 1), isTrue);
+      expect(stats.isUnlocked(loops, 2), isFalse);
+    });
+
+    test('a pass counts even after a later fail', () {
+      final stats = _stats([_attempt(), _attempt(passed: false, xp: 0)]);
+      expect(stats.isUnlocked(loops, 1), isTrue);
+    });
+
+    test('passes of other topics are not counted', () {
+      final stats = _stats([
+        _attempt(topicId: 'pointers', drillId: 'pointers_flip'),
+      ]);
+      expect(stats.passedCount(loops), 0);
     });
   });
 }

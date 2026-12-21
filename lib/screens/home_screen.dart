@@ -75,8 +75,12 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     final topic = appTopics.firstWhere((t) => t.id == topicId);
-    final drill = stats.weakestDrill(topic);
+    var drill = stats.weakestDrill(topic);
     if (drill == null) return;
+    // Be safe: a locked drill cannot be opened, so use the first drill.
+    if (!stats.isUnlocked(topic, topic.drills.indexOf(drill))) {
+      drill = topic.drills.first;
+    }
     final percent = ((stats.accuracyOfTopic(topicId) ?? 0) * 100).round();
     messenger.showSnackBar(
       SnackBar(
@@ -90,7 +94,9 @@ class _HomeScreenState extends State<HomeScreen> {
   String _accuracyText(Topic topic) {
     final accuracy = _stats.accuracyOfTopic(topic.id);
     if (accuracy == null) return 'Not started yet';
-    return 'Accuracy: ${(accuracy * 100).round()}%';
+    final passed = _stats.passedCount(topic);
+    return 'Accuracy: ${(accuracy * 100).round()}% · '
+        '$passed/${topic.drills.length} drills passed';
   }
 
   @override

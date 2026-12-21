@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/drill.dart';
 import '../models/topic.dart';
+import '../services/attempt_builder.dart';
 import '../services/drill_session.dart';
+import '../services/progress_stats.dart';
 import '../theme/app_colors.dart';
 import 'drill_screen.dart';
 import 'lesson_screen.dart';
@@ -45,6 +47,12 @@ class ResultScreen extends StatelessWidget {
     final passed = session.passed;
     final color = passed ? AppColors.success : AppColors.error;
     final next = _nextDrill;
+    // Same lock check as the topic path (a pass always opens the next drill).
+    final nextOpen =
+        next != null &&
+        ProgressStats.fromAttempts([
+          buildAttempt(session, secondsUsed, DateTime.now()),
+        ], DateTime.now()).isUnlocked(topic, topic.drills.indexOf(next));
 
     return Scaffold(
       appBar: AppBar(
@@ -99,7 +107,7 @@ class ResultScreen extends StatelessWidget {
               child: const Text('Review lesson'),
             ),
           ],
-          if (passed && next != null) ...[
+          if (passed && next != null && nextOpen) ...[
             const SizedBox(height: 12),
             FilledButton(
               onPressed: () => _openDrill(context, next),
