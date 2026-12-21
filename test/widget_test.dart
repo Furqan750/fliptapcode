@@ -17,7 +17,7 @@ void useTallScreen(WidgetTester tester) {
 Future<void> openLoopsDrill(WidgetTester tester, String title) async {
   useTallScreen(tester);
   await tester.pumpWidget(const FlipTapCodeApp());
-  await tester.tap(find.text('Start'));
+  await tester.tap(find.byKey(const Key('splash'))); // skip the splash
   await tester.pumpAndSettle();
   await tester.tap(find.text('Loops and termination'));
   await tester.pumpAndSettle();
@@ -43,7 +43,7 @@ void main() {
     await tester.pumpWidget(const FlipTapCodeApp());
     expect(find.text('Flip Tap Code'), findsOneWidget);
 
-    await tester.tap(find.text('Start'));
+    await tester.tap(find.byKey(const Key('splash'))); // skip the splash
     await tester.pumpAndSettle();
 
     expect(find.text('Pick a topic'), findsOneWidget);

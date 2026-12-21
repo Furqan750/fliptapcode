@@ -1,0 +1,11 @@
+# Settings for the dev tool flutter_native_splash (it only generates files).
+# This is the screen the phone shows before Flutter has started.
+flutter_native_splash:
+  color: "#0F766E"
+  image: assets/icon/icon_foreground.png
+  android_gravity: center
+  fullscreen: false
+  android_12:
+    color: "#0F766E"
+    image: assets/icon/icon_foreground.png
+    icon_background_color: "#0F766E"

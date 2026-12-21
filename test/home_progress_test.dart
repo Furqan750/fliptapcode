@@ -24,7 +24,7 @@ Future<void> openHome(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(const FlipTapCodeApp());
-  await tester.tap(find.text('Start'));
+  await tester.tap(find.byKey(const Key('splash'))); // skip the splash
   await tester.pumpAndSettle();
 }
 
