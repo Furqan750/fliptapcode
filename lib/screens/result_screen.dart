@@ -127,7 +127,11 @@ class ResultScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => ReplayScreen(drill: drill),
+                      builder: (_) => ReplayScreen(
+                        drill: drill,
+                        // one entry per answered step, from the session
+                        results: [for (final r in session.records) r.correct],
+                      ),
                     ),
                   );
                 },

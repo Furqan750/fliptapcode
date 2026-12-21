@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/lesson_card.dart';
 import '../services/haptic_service.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_theme.dart';
+import 'code_box.dart';
 import 'code_panel.dart';
 
 /// One lesson card: title, text, code with a moving highlight, the variables
@@ -62,50 +62,9 @@ class _LessonCardViewState extends State<LessonCardView> {
   }
 
   Widget _buildCode(int? highlightedLine) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < widget.card.codeLines.length; i++)
-            // the highlight slides from line to line
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              color: i == highlightedLine
-                  ? AppColors.accent.withValues(alpha: 0.4)
-                  : Colors.transparent,
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 28,
-                    child: Text(
-                      '${i + 1}',
-                      style: const TextStyle(
-                        fontFamily: codeFontFamily,
-                        color: Colors.white54,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      widget.card.codeLines[i],
-                      style: const TextStyle(
-                        fontFamily: codeFontFamily,
-                        fontSize: 15,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
+    return CodeBox(
+      lines: widget.card.codeLines,
+      highlightedLine: highlightedLine,
     );
   }
 
