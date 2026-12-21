@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:fliptapcode/main.dart';
 
+import 'test_topic.dart';
+
 /// Makes the test screen tall, so nothing needs scrolling.
 void useTallScreen(WidgetTester tester) {
   tester.view.physicalSize = const Size(800, 1800);
@@ -119,13 +121,8 @@ void main() {
     expect(find.text('Find the bug'), findsOneWidget); // back on the topic path
   });
 
-  testWidgets('drills of other topics show Coming soon', (tester) async {
-    useTallScreen(tester);
-    await tester.pumpWidget(const FlipTapCodeApp());
-    await tester.tap(find.text('Start'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Data structures'));
-    await tester.pumpAndSettle();
+  testWidgets('a coming soon drill shows the Coming soon page', (tester) async {
+    await openSoonTopic(tester);
     expect(find.text('Soon'), findsNWidgets(5)); // Learn + 4 drills
 
     await tester.tap(find.text('Flip drill'));

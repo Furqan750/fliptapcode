@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:fliptapcode/main.dart';
 
+import 'test_topic.dart';
+
 /// Opens the app and goes to the Searching topic path.
 Future<void> openSearchingTopic(WidgetTester tester) async {
   tester.view.physicalSize = const Size(800, 1800);
@@ -64,15 +66,8 @@ void main() {
     expect(find.text('answer = 5'), findsOneWidget); // the variable chip
   });
 
-  testWidgets('Data structures still shows Soon', (tester) async {
-    tester.view.physicalSize = const Size(800, 1800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const FlipTapCodeApp());
-    await tester.tap(find.text('Start'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Data structures'));
-    await tester.pumpAndSettle();
+  testWidgets('a hand-made coming soon topic still shows Soon', (tester) async {
+    await openSoonTopic(tester);
 
     expect(find.text('Soon'), findsNWidgets(5)); // Learn + 4 drills
   });

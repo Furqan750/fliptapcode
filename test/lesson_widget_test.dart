@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:fliptapcode/main.dart';
 
+import 'test_topic.dart';
+
 /// Opens the app and goes to the Loops topic path.
 Future<void> openLoopsTopic(WidgetTester tester) async {
   tester.view.physicalSize = const Size(800, 1800);
@@ -66,19 +68,13 @@ void main() {
     expect(find.text('Why loops must end'), findsOneWidget);
   });
 
-  testWidgets('topics without a lesson show Learn as Soon', (tester) async {
-    tester.view.physicalSize = const Size(800, 1800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const FlipTapCodeApp());
-    await tester.tap(find.text('Start'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Data structures'));
-    await tester.pumpAndSettle();
+  testWidgets('a topic without a lesson shows Learn as Soon', (tester) async {
+    await openSoonTopic(tester);
 
     await tester.tap(find.text('Learn first')); // does nothing
     await tester.pumpAndSettle();
     expect(find.text('Learn first'), findsOneWidget);
+    expect(find.text('Soon'), findsNWidgets(5)); // Learn + 4 drills
   });
 
   testWidgets('a failed drill offers Review lesson', (tester) async {

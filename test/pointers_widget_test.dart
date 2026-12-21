@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:fliptapcode/main.dart';
 
+import 'test_topic.dart';
+
 /// Opens the app and goes to the Pointers topic path.
 Future<void> openPointersTopic(WidgetTester tester) async {
   tester.view.physicalSize = const Size(800, 1800);
@@ -59,15 +61,8 @@ void main() {
     expect(find.text('p = node 2'), findsOneWidget); // the variable chip
   });
 
-  testWidgets('the Data structures topic still shows Soon', (tester) async {
-    tester.view.physicalSize = const Size(800, 1800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(const FlipTapCodeApp());
-    await tester.tap(find.text('Start'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Data structures'));
-    await tester.pumpAndSettle();
+  testWidgets('a coming soon topic still shows Soon', (tester) async {
+    await openSoonTopic(tester);
 
     expect(find.text('Soon'), findsNWidgets(5)); // Learn + 4 drills
   });

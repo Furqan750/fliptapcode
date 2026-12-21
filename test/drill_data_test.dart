@@ -11,7 +11,7 @@ void main() {
         if (!drill.comingSoon) drill,
   ];
 
-  test('the first four topics have their four real drills each', () {
+  test('all five topics have their four real drills each', () {
     final ids = realDrills.map((d) => d.id).toList();
     expect(ids, [
       'loops_flip',
@@ -30,12 +30,18 @@ void main() {
       'searching_drag',
       'searching_order',
       'searching_bug',
+      'structures_flip',
+      'structures_drag',
+      'structures_order',
+      'structures_bug',
     ]);
   });
 
-  test('drills in the other topics are coming soon', () {
-    for (final topic in appTopics.skip(4)) {
-      expect(topic.drills.every((d) => d.comingSoon), isTrue);
+  test('every topic has a lesson and four real drills', () {
+    for (final topic in appTopics) {
+      expect(topic.lesson, isNotNull);
+      expect(topic.drills.length, 4);
+      expect(topic.drills.every((d) => !d.comingSoon), isTrue);
     }
   });
 
@@ -67,6 +73,10 @@ void main() {
           'Binary search',
           'Swap and compare',
           'Sorted requirement',
+          'Tree navigation',
+          'Traversal order',
+          'Heap order',
+          'Hash index',
         };
         for (final step in drill.steps) {
           expect(allowed, contains(step.skill));

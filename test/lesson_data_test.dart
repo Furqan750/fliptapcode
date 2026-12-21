@@ -11,9 +11,11 @@ void main() {
     expect(appTopics.first.lesson, same(loopsLesson));
   });
 
-  test('other topics have no lesson yet', () {
-    for (final topic in appTopics.skip(4)) {
-      expect(topic.lesson, isNull);
+  test('every topic has a lesson with 4 cards', () {
+    for (final topic in appTopics) {
+      expect(topic.lesson, isNotNull);
+      expect(topic.lesson!.topicId, topic.id);
+      expect(topic.lesson!.cards.length, 4);
     }
   });
 

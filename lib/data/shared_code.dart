@@ -20,3 +20,25 @@ const List<String> binarySearchCodeLines = [
   '}',
   'return -1;',
 ];
+
+/// Binary search tree lookup (Data structures lesson card 1, flip drill).
+const List<String> bstFindCodeLines = [
+  'Node? find(Node? node, int target) {',
+  '  if (node == null) return null;',
+  '  if (node.value == target) return node;',
+  '  if (target < node.value) return find(node.left, target);',
+  '  return find(node.right, target);',
+  '}',
+];
+
+/// Min-heap insert (Data structures lesson card 3, flip drill step 3).
+const List<String> heapInsertCodeLines = [
+  'void insert(List<int> heap, int value) {',
+  '  heap.add(value);',
+  '  int i = heap.length - 1;',
+  '  while (i > 0 && heap[i] < heap[(i - 1) ~/ 2]) {',
+  '    swap(heap, i, (i - 1) ~/ 2);',
+  '    i = (i - 1) ~/ 2;',
+  '  }',
+  '}',
+];
