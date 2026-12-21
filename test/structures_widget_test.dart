@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:fliptapcode/services/attempt_store.dart';
 import 'package:fliptapcode/main.dart';
 
 void main() {
+  // every screen test starts with an empty in-memory store (no database)
+  setUp(() => attemptStore = InMemoryAttemptStore());
+
   testWidgets('structures flip drill: all correct answers reach Passed', (
     tester,
   ) async {

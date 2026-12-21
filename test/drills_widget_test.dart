@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:fliptapcode/services/attempt_store.dart';
 import 'package:fliptapcode/data/loops_bug_drill.dart';
 import 'package:fliptapcode/data/loops_drag_drill.dart';
 import 'package:fliptapcode/data/loops_order_drill.dart';
@@ -20,6 +21,9 @@ Future<void> openDrill(WidgetTester tester, Drill drill) async {
 }
 
 void main() {
+  // every screen test starts with an empty in-memory store (no database)
+  setUp(() => attemptStore = InMemoryAttemptStore());
+
   testWidgets('drag drill: dropping i on the right cell is correct', (
     tester,
   ) async {

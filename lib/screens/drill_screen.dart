@@ -6,12 +6,14 @@ import '../models/drill.dart';
 import '../models/drill_step.dart';
 import '../models/drill_type.dart';
 import '../models/topic.dart';
+import '../services/attempt_builder.dart';
+import '../services/attempt_store.dart';
 import '../services/drill_session.dart';
 import '../services/haptic_service.dart';
 import '../widgets/code_panel.dart';
 import '../widgets/drill_header.dart';
 import '../widgets/drills/drill_widget.dart';
-import '../widgets/feedback_panel.dart';
+import '../widgets/drill_feedback.dart';
 import '../widgets/quit_dialog.dart';
 import 'coming_soon_screen.dart';
 import 'result_screen.dart';
@@ -85,10 +87,23 @@ class _DrillScreenState extends State<DrillScreen> {
     }
   }
 
-  void _goToResult() {
+  // Saves the attempt, then opens the Result screen. Only called when the
+  // drill really ended (passed, no hearts or no time), never when quitting.
+  Future<void> _goToResult() async {
     if (_leaving) return;
     _leaving = true;
     _timer?.cancel();
+    final seconds = widget.drill.timeLimitSeconds - _secondsLeft;
+
+    try {
+      await attemptStore.saveAttempt(
+        buildAttempt(_session, seconds, DateTime.now()),
+      );
+    } catch (_) {
+      // A storage problem must never crash the app or block the Result screen.
+    }
+    if (!mounted) return;
+
     // replace, so Back from Result does not return to the drill
     Navigator.pushReplacement(
       context,
@@ -97,7 +112,7 @@ class _DrillScreenState extends State<DrillScreen> {
           drill: widget.drill,
           topic: widget.topic,
           session: _session,
-          secondsUsed: widget.drill.timeLimitSeconds - _secondsLeft,
+          secondsUsed: seconds,
         ),
       ),
     );
@@ -198,20 +213,10 @@ class _DrillScreenState extends State<DrillScreen> {
   Widget _buildFeedback() {
     final step = _feedbackStep;
     if (step == null) return const SizedBox.shrink();
-
-    // For order drills the panel also lists the right order.
-    final order = widget.drill.type == DrillType.order
-        ? [
-            for (var i = 0; i < step.correctOrder.length; i++)
-              '${i + 1}. ${step.options[step.correctOrder[i]]}',
-          ]
-        : const <String>[];
-
-    return FeedbackPanel(
+    return DrillFeedback(
+      step: step,
       correct: _feedbackCorrect,
-      explanation: step.explanation,
-      skill: step.skill,
-      extraLines: order,
+      showCorrectOrder: widget.drill.type == DrillType.order,
       onContinue: _onContinue,
     );
   }

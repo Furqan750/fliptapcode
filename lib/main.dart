@@ -1,9 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/splash_screen.dart';
+import 'services/attempt_store.dart';
+import 'services/sqlite_attempt_store.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // The screens only know AttemptStore; here we choose SQLite for the real app.
+  attemptStore = SqliteAttemptStore();
   runApp(const FlipTapCodeApp());
 }
 

@@ -59,7 +59,7 @@ Must respect the Settings switch. Must be tested on a real phone.
 
 ## Storage (SQLite)
 - attempts(id, drill_id, topic, passed, correct, wrong, seconds, xp, created_at)
-- step_results(id, attempt_id, skill, correct, millis)
+- step_results(id, attempt_id, skill, correct)
 - settings(key, value)
 XP, streak, unlocks and weak topic are calculated from these tables, not stored separately.
 

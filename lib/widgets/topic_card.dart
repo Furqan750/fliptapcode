@@ -5,10 +5,18 @@ import '../theme/app_colors.dart';
 
 /// Big rounded card for one topic on the Home screen.
 class TopicCard extends StatelessWidget {
-  const TopicCard({super.key, required this.topic, required this.onTap});
+  const TopicCard({
+    super.key,
+    required this.topic,
+    required this.onTap,
+    this.accuracyText,
+  });
 
   final Topic topic;
   final VoidCallback onTap;
+
+  /// Small line under the description, e.g. "Accuracy: 80%". Hidden if null.
+  final String? accuracyText;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +47,16 @@ class TopicCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(topic.description),
+                    if (accuracyText != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        accuracyText!,
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

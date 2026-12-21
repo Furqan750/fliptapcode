@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:fliptapcode/services/attempt_store.dart';
 import 'package:fliptapcode/main.dart';
 
 import 'test_topic.dart';
@@ -35,6 +36,9 @@ Future<void> answerFlip(WidgetTester tester, String answer) async {
 }
 
 void main() {
+  // every screen test starts with an empty in-memory store (no database)
+  setUp(() => attemptStore = InMemoryAttemptStore());
+
   testWidgets('App starts on the splash and reaches Home', (tester) async {
     await tester.pumpWidget(const FlipTapCodeApp());
     expect(find.text('FlipTapCode'), findsOneWidget);
