@@ -24,9 +24,9 @@ Each step: instruction, visible state (array, pointers, variables), correct answ
 explanation, skill tag (for example "Loop condition", "Pointer re-linking", "Recursive base case").
 
 ## Screens
-1. Splash: animated logo, then Home.
-2. Home: five topic cards, streak, XP, "Practise weak topic" button.
-3. Topic path: 4 drills as a vertical path; locked, open or done.
+1. Splash: animated logo and title (about 2.8 seconds, tap to skip), then Home.
+2. Home: five topic cards, streak, XP, "Practice weak topic" button.
+3. Topic path: the lesson and 4 drills as a vertical path; locked, open or passed.
 4. Drill: progress bar, timer, 3 hearts, instruction, drill widget, green/red feedback panel.
 5. Result: pass or fail, accuracy, time, XP, buttons Replay / Next / Home.
 6. Replay: steps through the drill, highlighting where the student went wrong.
@@ -47,9 +47,9 @@ Each topic can have a short lesson that the student reads before the drills.
 
 ## Game rules
 - 3 hearts per drill; a wrong step costs one. At 0 the drill is failed.
-- 45 second timer; light pulse each second in the last 10. At 0 the drill is failed.
+- 45 second timer (60 seconds for order and bug drills); a click each second in the last 10. At 0 the drill is failed.
 - XP: 10 for passing, +5 with no mistakes.
-- A drill unlocks when the one before it in the same topic is passed. All topics are open.
+- A drill unlocks when the one before it in the same topic is passed. The first drill and the lesson are always open. All topics are open.
 - Streak: consecutive days with at least one passed drill.
 - Weak topic: lowest accuracy among topics already attempted.
 
@@ -61,6 +61,7 @@ Must respect the Settings switch. Must be tested on a real phone.
 - attempts(id, drill_id, topic, passed, correct, wrong, seconds, xp, created_at)
 - step_results(id, attempt_id, skill, correct)
 - settings(key, value)
+The database is version 2: version 1 had the first two tables, the upgrade adds `settings` and keeps all data.
 XP, streak, unlocks and weak topic are calculated from these tables, not stored separately.
 
 ## State
@@ -68,14 +69,14 @@ XP, streak, unlocks and weak topic are calculated from these tables, not stored 
 `await Navigator.push(...)` returns.
 
 ## Folders
-lib/main.dart, lib/theme/, lib/models/, lib/data/, lib/services/, lib/screens/, lib/widgets/drills/
+lib/main.dart, lib/theme/, lib/models/, lib/data/, lib/services/, lib/screens/, lib/widgets/ (drills in lib/widgets/drills/), test/, tool/, docs/
 
 ## Look
 Friendly, game-like, inspired by learning apps but with its own identity (no copied mascots
 or art). Primary teal #0F766E, success green #16A34A, error red #DC2626, accent amber #F59E0B.
 Large rounded cards and buttons, monospace font for code.
 
-## Stages
+## Stages (all done)
 1. Setup, theme, models, all screens as placeholders with navigation
 2. Flip drill complete: timer, hearts, feedback, vibration
 3. Drag and order drills
@@ -83,3 +84,8 @@ Large rounded cards and buttons, monospace font for code.
 5. Result, Progress, streak, unlocking, Settings
 6. Replay, animations (including Hero), all 20 drills
 7. Tests, polish, release APK
+
+
+Stages 1 to 7 are finished. Extra work done at the end: app name and icon, native and animated splash,
+portrait lock, the countdown moved into its own widget (see docs/DEVTOOLS_OPTIMIZATION.md), release
+signing, and a GitHub Actions workflow.
