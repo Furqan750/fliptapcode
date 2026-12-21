@@ -3,10 +3,11 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/attempt_record.dart';
 import 'attempt_store.dart';
+import 'settings_store.dart';
 
 /// Keeps attempts in a SQLite database on the phone (offline).
 /// Tables are described in docs/PLAN.md (Storage).
-class SqliteAttemptStore implements AttemptStore {
+class SqliteAttemptStore implements AttemptStore, SettingsStore {
   Future<Database>? _database;
 
   /// Opens the database the first time it is needed, then reuses it.
@@ -16,7 +17,7 @@ class SqliteAttemptStore implements AttemptStore {
     final path = join(await getDatabasesPath(), 'fliptapcode.db');
     return openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE attempts(
@@ -39,7 +40,20 @@ class SqliteAttemptStore implements AttemptStore {
             correct INTEGER
           )
         ''');
+        await _createSettingsTable(db);
       },
+      // Old phones have version 1: only ADD the settings table, keep all data.
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createSettingsTable(db);
+        }
+      },
+    );
+  }
+
+  Future<void> _createSettingsTable(Database db) {
+    return db.execute(
+      'CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT)',
     );
   }
 
@@ -113,5 +127,23 @@ class SqliteAttemptStore implements AttemptStore {
       await txn.delete('step_results');
       await txn.delete('attempts');
     });
+  }
+
+  @override
+  Future<String?> getSetting(String key) async {
+    final db = await _db;
+    final rows = await db.query('settings', where: 'key = ?', whereArgs: [key]);
+    if (rows.isEmpty) return null;
+    return rows.first['value'] as String?;
+  }
+
+  @override
+  Future<void> setSetting(String key, String value) async {
+    final db = await _db;
+    await db.insert(
+      'settings',
+      {'key': key, 'value': value},
+      conflictAlgorithm: ConflictAlgorithm.replace, // INSERT OR REPLACE
+    );
   }
 }

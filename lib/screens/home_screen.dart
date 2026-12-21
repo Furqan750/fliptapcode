@@ -107,7 +107,10 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(child: pages[_tabIndex]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tabIndex,
-        onDestinationSelected: (index) => setState(() => _tabIndex = index),
+        onDestinationSelected: (index) {
+          setState(() => _tabIndex = index);
+          if (index == 0) _loadStats(); // e.g. after a reset in Settings
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Progress'),
