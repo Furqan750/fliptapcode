@@ -117,7 +117,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 24),
           const _SectionTitle('About'),
           const Text(
-            'FlipTapCode',
+            'Flip Tap Code',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const Text('Version 1.0.0'),

@@ -32,7 +32,7 @@ class FlipTapCodeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'FlipTapCode',
+      title: 'Flip Tap Code',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       home: const SplashScreen(),

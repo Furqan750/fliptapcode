@@ -21,7 +21,7 @@ class SplashScreen extends StatelessWidget {
               const Icon(Icons.flip, size: 96, color: Colors.white),
               const SizedBox(height: 16),
               const Text(
-                'FlipTapCode',
+                'Flip Tap Code',
                 style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,

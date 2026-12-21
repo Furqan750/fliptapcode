@@ -31,7 +31,7 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Vibration'), findsOneWidget);
     expect(find.text('Reset progress'), findsOneWidget);
-    expect(find.text('FlipTapCode'), findsOneWidget);
+    expect(find.text('Flip Tap Code'), findsOneWidget);
     expect(find.text('Version 1.0.0'), findsOneWidget);
     expect(find.text('Made by Furqan Ali'), findsOneWidget);
   });

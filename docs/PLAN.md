@@ -1,7 +1,7 @@
-# FlipTapCode: project plan
+# Flip Tap Code: project plan
 
 ## Idea
-Students understand an algorithm but get stuck tracing it in exams. FlipTapCode gives short
+Students understand an algorithm but get stuck tracing it in exams. Flip Tap Code gives short
 (about 45 second) drills where they run the logic with touch gestures, with vibration and
 visual feedback. No typing of code.
 

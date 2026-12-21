@@ -41,7 +41,7 @@ void main() {
 
   testWidgets('App starts on the splash and reaches Home', (tester) async {
     await tester.pumpWidget(const FlipTapCodeApp());
-    expect(find.text('FlipTapCode'), findsOneWidget);
+    expect(find.text('Flip Tap Code'), findsOneWidget);
 
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
