@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fliptapcode/data/loops_bug_drill.dart';
 import 'package:fliptapcode/data/loops_drag_drill.dart';
 import 'package:fliptapcode/data/loops_order_drill.dart';
-import 'package:fliptapcode/data/placeholder_topics.dart';
+import 'package:fliptapcode/data/app_topics.dart';
 import 'package:fliptapcode/models/drill.dart';
 import 'package:fliptapcode/screens/drill_screen.dart';
 
@@ -14,7 +14,7 @@ Future<void> openDrill(WidgetTester tester, Drill drill) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      home: DrillScreen(drill: drill, topic: placeholderTopics.first),
+      home: DrillScreen(drill: drill, topic: appTopics.first),
     ),
   );
 }

@@ -7,8 +7,14 @@ import 'loops_drag_drill.dart';
 import 'loops_flip_drill.dart';
 import 'loops_lesson.dart';
 import 'loops_order_drill.dart';
+import 'pointers_bug_drill.dart';
+import 'pointers_drag_drill.dart';
+import 'pointers_flip_drill.dart';
+import 'pointers_lesson.dart';
+import 'pointers_order_drill.dart';
 
-// Placeholder drills for the topics that are not written yet.
+// All topics of the app. Loops and Pointers are finished; the other three
+// still use placeholder drills that show "Coming soon".
 
 /// Builds the four placeholder drills (one per type) for a topic.
 List<Drill> _makeDrills(String topicId) {
@@ -32,12 +38,12 @@ List<Drill> _makeDrills(String topicId) {
   }).toList();
 }
 
-final List<Topic> placeholderTopics = [
+final List<Topic> appTopics = [
   Topic(
     id: 'loops',
     title: 'Loops and termination',
     description: 'Will the loop ever stop?',
-    // the four real drills of this topic
+    // the four real drills and the lesson of this topic
     drills: [loopsFlipDrill, loopsDragDrill, loopsOrderDrill, loopsBugDrill],
     lesson: loopsLesson,
   ),
@@ -45,7 +51,13 @@ final List<Topic> placeholderTopics = [
     id: 'pointers',
     title: 'Pointers and references',
     description: 'Follow where each pointer goes.',
-    drills: _makeDrills('pointers'),
+    drills: [
+      pointersFlipDrill,
+      pointersDragDrill,
+      pointersOrderDrill,
+      pointersBugDrill,
+    ],
+    lesson: pointersLesson,
   ),
   Topic(
     id: 'recursion',

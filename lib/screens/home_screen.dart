@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../data/placeholder_topics.dart';
+import '../data/app_topics.dart';
 import '../widgets/topic_card.dart';
 import 'progress_screen.dart';
 import 'settings_screen.dart';
@@ -52,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 4),
         const Text('Streak and XP will appear here.'),
         const SizedBox(height: 16),
-        for (final topic in placeholderTopics) ...[
+        for (final topic in appTopics) ...[
           TopicCard(
             topic: topic,
             onTap: () {

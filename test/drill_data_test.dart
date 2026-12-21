@@ -1,23 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fliptapcode/data/placeholder_topics.dart';
+import 'package:fliptapcode/data/app_topics.dart';
 import 'package:fliptapcode/models/drill.dart';
 import 'package:fliptapcode/models/drill_type.dart';
 
 void main() {
   final realDrills = <Drill>[
-    for (final topic in placeholderTopics)
+    for (final topic in appTopics)
       for (final drill in topic.drills)
         if (!drill.comingSoon) drill,
   ];
 
-  test('the loops topic has its four real drills', () {
+  test('the loops and pointers topics have their four real drills each', () {
     final ids = realDrills.map((d) => d.id).toList();
-    expect(ids, ['loops_flip', 'loops_drag', 'loops_order', 'loops_bug']);
+    expect(ids, [
+      'loops_flip',
+      'loops_drag',
+      'loops_order',
+      'loops_bug',
+      'pointers_flip',
+      'pointers_drag',
+      'pointers_order',
+      'pointers_bug',
+    ]);
   });
 
   test('drills in the other topics are coming soon', () {
-    for (final topic in placeholderTopics.skip(1)) {
+    for (final topic in appTopics.skip(2)) {
       expect(topic.drills.every((d) => d.comingSoon), isTrue);
     }
   });
@@ -38,6 +47,10 @@ void main() {
           'Loop termination',
           'Loop variable update',
           'Off-by-one',
+          'Pointer movement',
+          'Pointer re-linking',
+          'Null check',
+          'Reference vs copy',
         };
         for (final step in drill.steps) {
           expect(allowed, contains(step.skill));

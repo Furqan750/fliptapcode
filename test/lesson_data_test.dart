@@ -1,18 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fliptapcode/data/loops_lesson.dart';
-import 'package:fliptapcode/data/placeholder_topics.dart';
+import 'package:fliptapcode/data/app_topics.dart';
 
 void main() {
   test('the loops lesson has 4 cards and belongs to the loops topic', () {
     expect(loopsLesson.id, 'loops_lesson');
     expect(loopsLesson.topicId, 'loops');
     expect(loopsLesson.cards.length, 4);
-    expect(placeholderTopics.first.lesson, same(loopsLesson));
+    expect(appTopics.first.lesson, same(loopsLesson));
   });
 
   test('other topics have no lesson yet', () {
-    for (final topic in placeholderTopics.skip(1)) {
+    for (final topic in appTopics.skip(2)) {
       expect(topic.lesson, isNull);
     }
   });
