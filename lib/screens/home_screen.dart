@@ -136,9 +136,12 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             AppLogo(size: 40),
             SizedBox(width: 12),
-            Text(
-              'Flip Tap Code',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                'Flip Tap Code',
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),

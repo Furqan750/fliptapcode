@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 
 /// Streak and XP, shown at the top of the Home tab.
+/// A Wrap moves the XP to a second line when the screen is narrow or the
+/// text is large, instead of overflowing.
 class StatsRow extends StatelessWidget {
   const StatsRow({super.key, required this.streakDays, required this.xp});
 
@@ -11,17 +13,27 @@ class StatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(fontSize: 18, fontWeight: FontWeight.bold);
-
-    return Row(
+    return Wrap(
+      spacing: 24,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        const Icon(Icons.local_fire_department, color: AppColors.accent),
+        _item(Icons.local_fire_department, '$streakDays day streak'),
+        _item(Icons.star, '$xp XP'),
+      ],
+    );
+  }
+
+  Widget _item(IconData icon, String text) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, color: AppColors.accent),
         const SizedBox(width: 4),
-        Text('$streakDays day streak', style: style),
-        const SizedBox(width: 24),
-        const Icon(Icons.star, color: AppColors.accent),
-        const SizedBox(width: 4),
-        Text('$xp XP', style: style),
+        Text(
+          text,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
       ],
     );
   }

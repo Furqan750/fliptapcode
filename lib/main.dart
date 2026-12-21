@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/splash_screen.dart';
@@ -9,6 +10,8 @@ import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The app is made for portrait phones only.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // The screens only know the abstract AttemptStore and SettingsStore
   // (Dependency Inversion); here we choose SQLite for the real app.
   // One object, one database, used for both jobs.
