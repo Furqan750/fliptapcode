@@ -2,9 +2,12 @@ import '../models/drill.dart';
 import '../models/drill_step.dart';
 import '../models/drill_type.dart';
 import '../models/topic.dart';
+import 'loops_bug_drill.dart';
+import 'loops_drag_drill.dart';
 import 'loops_flip_drill.dart';
+import 'loops_order_drill.dart';
 
-// PLACEHOLDER data for Stage 1. The real questions arrive in Stage 6.
+// Placeholder drills for the topics that are not written yet.
 
 /// Builds the four placeholder drills (one per type) for a topic.
 List<Drill> _makeDrills(String topicId) {
@@ -14,6 +17,7 @@ List<Drill> _makeDrills(String topicId) {
       topicId: topicId,
       type: type,
       title: '${type.label} drill',
+      comingSoon: true, // not written yet
       codeLines: const ['int i = 0;', 'while (i < 3) {', '  i++;', '}'],
       steps: const [
         DrillStep(
@@ -32,8 +36,8 @@ final List<Topic> placeholderTopics = [
     id: 'loops',
     title: 'Loops and termination',
     description: 'Will the loop ever stop?',
-    // the first drill (flip) is the real one, the rest are placeholders
-    drills: [loopsFlipDrill, ..._makeDrills('loops').skip(1)],
+    // the four real drills of this topic
+    drills: [loopsFlipDrill, loopsDragDrill, loopsOrderDrill, loopsBugDrill],
   ),
   Topic(
     id: 'pointers',

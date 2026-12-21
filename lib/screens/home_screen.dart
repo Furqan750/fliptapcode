@@ -68,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
         OutlinedButton(
           onPressed: () {}, // wired up in Stage 5
-          child: const Text('Practise weak topic'),
+          child: const Text('Practice weak topic'),
         ),
       ],
     );

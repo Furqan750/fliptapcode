@@ -1,14 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/drill.dart';
-import '../models/drill_type.dart';
 import '../models/topic.dart';
 import '../theme/app_colors.dart';
-import 'coming_soon_screen.dart';
 import 'drill_screen.dart';
 
 /// Screen 3. Shows the four drills of a topic as a vertical path.
-/// Placeholder: every drill is open. Locking comes in Stage 5.
+/// Everything is open for now. Locking comes in a later stage.
 class TopicPathScreen extends StatelessWidget {
   const TopicPathScreen({super.key, required this.topic});
 
@@ -28,9 +26,7 @@ class TopicPathScreen extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => drill.type == DrillType.flip
-                        ? DrillScreen(drill: drill)
-                        : ComingSoonScreen(drill: drill),
+                    builder: (_) => DrillScreen(drill: drill, topic: topic),
                   ),
                 );
               },
@@ -60,10 +56,16 @@ class _DrillNode extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           child: Column(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 40,
-                backgroundColor: AppColors.primary,
-                child: Icon(Icons.play_arrow, size: 40, color: Colors.white),
+                backgroundColor: drill.comingSoon
+                    ? Colors.black26
+                    : AppColors.primary,
+                child: const Icon(
+                  Icons.play_arrow,
+                  size: 40,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -73,6 +75,8 @@ class _DrillNode extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+              if (drill.comingSoon)
+                const Text('Soon', style: TextStyle(color: Colors.black54)),
             ],
           ),
         ),

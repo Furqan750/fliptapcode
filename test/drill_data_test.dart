@@ -1,0 +1,80 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:fliptapcode/data/placeholder_topics.dart';
+import 'package:fliptapcode/models/drill.dart';
+import 'package:fliptapcode/models/drill_type.dart';
+
+void main() {
+  final realDrills = <Drill>[
+    for (final topic in placeholderTopics)
+      for (final drill in topic.drills)
+        if (!drill.comingSoon) drill,
+  ];
+
+  test('the loops topic has its four real drills', () {
+    final ids = realDrills.map((d) => d.id).toList();
+    expect(ids, ['loops_flip', 'loops_drag', 'loops_order', 'loops_bug']);
+  });
+
+  test('drills in the other topics are coming soon', () {
+    for (final topic in placeholderTopics.skip(1)) {
+      expect(topic.drills.every((d) => d.comingSoon), isTrue);
+    }
+  });
+
+  for (final drill in realDrills) {
+    group(drill.id, () {
+      test('every step has instruction, explanation and skill', () {
+        for (final step in drill.steps) {
+          expect(step.instruction.trim(), isNotEmpty);
+          expect(step.explanation.trim(), isNotEmpty);
+          expect(step.skill.trim(), isNotEmpty);
+        }
+      });
+
+      test('skill tags come from the allowed list', () {
+        const allowed = {
+          'Loop condition',
+          'Loop termination',
+          'Loop variable update',
+          'Off-by-one',
+        };
+        for (final step in drill.steps) {
+          expect(allowed, contains(step.skill));
+        }
+      });
+
+      test('answers are inside their range', () {
+        for (final step in drill.steps) {
+          switch (drill.type) {
+            case DrillType.flip:
+              expect(step.options.length, 2);
+              expect(step.correctIndex, inInclusiveRange(0, 1));
+            case DrillType.drag:
+              expect(step.pointers, isNotEmpty);
+              expect(
+                step.correctIndex,
+                inInclusiveRange(0, step.array.length - 1),
+              );
+            case DrillType.order:
+              final sorted = [...step.correctOrder]..sort();
+              final expected = List.generate(step.options.length, (i) => i);
+              // correctOrder must be a permutation of the option indexes
+              expect(sorted, expected);
+            case DrillType.bug:
+              final lines = step.codeLines ?? drill.codeLines;
+              expect(step.correctIndex, inInclusiveRange(0, lines.length - 1));
+          }
+        }
+      });
+    });
+  }
+
+  test('time limits are 45 s (flip, drag) and 60 s (order, bug)', () {
+    for (final drill in realDrills) {
+      final isQuick =
+          drill.type == DrillType.flip || drill.type == DrillType.drag;
+      expect(drill.timeLimitSeconds, isQuick ? 45 : 60);
+    }
+  });
+}

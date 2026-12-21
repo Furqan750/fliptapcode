@@ -1,93 +1,133 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/drill.dart';
+import '../models/topic.dart';
 import '../services/drill_session.dart';
 import '../theme/app_colors.dart';
+import 'drill_screen.dart';
 import 'replay_screen.dart';
 
 /// Screen 5. Shows the real result of the drill that just ended.
-/// XP and the Next button come in a later stage.
+/// XP comes in a later stage.
 class ResultScreen extends StatelessWidget {
-  const ResultScreen({super.key, required this.drill, required this.session});
+  const ResultScreen({
+    super.key,
+    required this.drill,
+    required this.topic,
+    required this.session,
+    required this.secondsUsed,
+  });
 
   final Drill drill;
+  final Topic topic;
   final DrillSession session;
+  final int secondsUsed;
+
+  /// The drill after this one in the topic, or null if this is the last.
+  Drill? get _nextDrill {
+    final next = topic.drills.indexOf(drill) + 1;
+    return next < topic.drills.length ? topic.drills[next] : null;
+  }
+
+  // Replace this screen with a drill, so Back goes to the topic path.
+  void _openDrill(BuildContext context, Drill target) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DrillScreen(drill: target, topic: topic),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final passed = session.status == DrillStatus.passed;
+    final passed = session.passed;
     final color = passed ? AppColors.success : AppColors.error;
+    final next = _nextDrill;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Result'),
         automaticallyImplyLeading: false,
       ),
-      body: Padding(
+      body: ListView(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Spacer(),
-            Icon(
-              passed ? Icons.emoji_events : Icons.sentiment_dissatisfied,
-              size: 96,
+        children: [
+          Icon(
+            passed ? Icons.emoji_events : Icons.sentiment_dissatisfied,
+            size: 96,
+            color: color,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            passed ? 'Drill passed!' : 'Drill failed',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 30,
+              fontWeight: FontWeight.bold,
               color: color,
             ),
+          ),
+          Text(_reason(), textAlign: TextAlign.center),
+          const SizedBox(height: 24),
+          _StatRow(
+            label: 'Correct answers',
+            value: '${session.correctCount} / ${drill.steps.length}',
+          ),
+          _StatRow(label: 'Time taken', value: '$secondsUsed s'),
+          _StatRow(
+            label: 'Hearts left',
+            value: '${session.hearts} / ${session.maxHearts}',
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: () => _openDrill(context, drill),
+            child: const Text('Try again'),
+          ),
+          if (passed && next != null) ...[
             const SizedBox(height: 12),
-            Text(
-              passed ? 'Drill passed!' : 'Drill failed',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
-            ),
-            Text(_reason(), textAlign: TextAlign.center),
-            const SizedBox(height: 24),
-            _StatRow(
-              label: 'Correct answers',
-              value: '${session.correctCount} / ${drill.steps.length}',
-            ),
-            _StatRow(label: 'Time taken', value: '${session.secondsUsed} s'),
-            _StatRow(
-              label: 'Hearts left',
-              value: '${session.hearts} / ${session.maxHearts}',
-            ),
-            const Spacer(),
             FilledButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => ReplayScreen(drill: drill)),
-                );
-              },
-              child: const Text('Replay'),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              // go back to the first screen on the stack, which is Home
-              onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
-              child: const Text('Home'),
+              onPressed: () => _openDrill(context, next),
+              child: const Text('Next drill'),
             ),
           ],
-        ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Back to topic'),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ReplayScreen(drill: drill),
+                    ),
+                  );
+                },
+                child: const Text('Replay'),
+              ),
+              TextButton(
+                // go back to the first screen on the stack, which is Home
+                onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
+                child: const Text('Home'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
   String _reason() {
-    switch (session.failReason) {
-      case FailReason.noHearts:
-        return 'You ran out of hearts.';
-      case FailReason.timeUp:
-        return 'Time ran out.';
-      case FailReason.none:
-        return session.wrongCount == 0
-            ? 'No mistakes. Perfect!'
-            : 'Well done. Try for no mistakes next time.';
-    }
+    if (session.isFailedByHearts) return 'You ran out of hearts.';
+    if (session.timedOut) return 'Time is up.';
+    return session.wrongCount == 0
+        ? 'No mistakes. Perfect!'
+        : 'Well done. Try for no mistakes next time.';
   }
 }
 

@@ -29,7 +29,7 @@ class ComingSoonScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text('Try the Flip drill for now.'),
+              const Text('Try the Loops topic for now.'),
               const SizedBox(height: 24),
               OutlinedButton(
                 onPressed: () => Navigator.pop(context),

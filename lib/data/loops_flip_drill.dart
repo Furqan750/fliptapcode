@@ -14,6 +14,7 @@ const Drill loopsFlipDrill = Drill(
   topicId: 'loops',
   type: DrillType.flip,
   title: 'Will it loop again?',
+  timeLimitSeconds: 45,
   codeLines: [
     'int i = 0;',
     'int sum = 0;',
@@ -37,7 +38,7 @@ const Drill loopsFlipDrill = Drill(
       options: ['True', 'False'],
       correctIndex: 0,
       explanation: 'sum = sum + i = 1 + 2 = 3.',
-      skill: 'Variable update',
+      skill: 'Loop variable update',
     ),
     DrillStep(
       instruction: 'The loop body will run again.',
@@ -48,13 +49,12 @@ const Drill loopsFlipDrill = Drill(
       skill: 'Loop termination',
     ),
     DrillStep(
-      instruction: 'The loop has ended. The final value of sum is 6.',
-      // sum is hidden with ? because showing it would give the answer away.
-      variables: {'i': '3', 'sum': '?'},
+      instruction: 'The final value of sum is 6.',
+      variables: {'i': '3', 'sum': '3', 'loop': 'ended'},
       options: ['True', 'False'],
       correctIndex: 1,
       explanation: 'The passes added 0, 1 and 2. So sum is 3, not 6.',
-      skill: 'Tracing totals',
+      skill: 'Loop variable update',
     ),
   ],
 );

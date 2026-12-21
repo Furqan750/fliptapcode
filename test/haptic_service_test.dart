@@ -34,8 +34,8 @@ void main() {
     ]);
   });
 
-  test('countdown = selection click', () async {
-    await HapticService.countdown();
+  test('tick = selection click', () async {
+    await HapticService.tick();
     expect(calls, ['HapticFeedbackType.selectionClick']);
   });
 
@@ -43,7 +43,7 @@ void main() {
     HapticService.enabled = false;
     await HapticService.right();
     await HapticService.wrong();
-    await HapticService.countdown();
+    await HapticService.tick();
     expect(calls, isEmpty);
   });
 }

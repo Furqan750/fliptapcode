@@ -25,7 +25,7 @@ class HapticService {
   }
 
   /// Last 10 seconds: a small click each second.
-  static Future<void> countdown() async {
+  static Future<void> tick() async {
     if (!enabled) return;
     await HapticFeedback.selectionClick();
   }

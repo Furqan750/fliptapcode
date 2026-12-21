@@ -1,17 +1,35 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:fliptapcode/main.dart';
 
-/// Opens the app and goes to the Loops flip drill.
-Future<void> openFlipDrill(WidgetTester tester) async {
+/// Makes the test screen tall, so nothing needs scrolling.
+void useTallScreen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(800, 1800);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+}
+
+/// Opens the app and goes to a drill of the Loops topic by its title.
+Future<void> openLoopsDrill(WidgetTester tester, String title) async {
+  useTallScreen(tester);
   await tester.pumpWidget(const FlipTapCodeApp());
   await tester.tap(find.text('Start'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Loops and termination'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Will it loop again?'));
+  await tester.tap(find.text(title));
   await tester.pumpAndSettle();
+}
+
+/// Taps True or False, then Continue.
+Future<void> answerFlip(WidgetTester tester, String answer) async {
+  await tester.tap(find.widgetWithText(FilledButton, answer));
+  await tester.pump(); // starts the animations
+  await tester.pump(const Duration(milliseconds: 600));
+  await tester.tap(find.text('Continue'));
+  await tester.pump(); // starts the animations
+  await tester.pump(const Duration(milliseconds: 600));
 }
 
 void main() {
@@ -27,54 +45,70 @@ void main() {
     expect(find.text('Progress'), findsOneWidget);
   });
 
-  testWidgets('flip drill: answer all four steps with the buttons', (
-    tester,
-  ) async {
-    await openFlipDrill(tester);
+  testWidgets('flip drill: all correct answers reach Passed', (tester) async {
+    await openLoopsDrill(tester, 'Will it loop again?');
     expect(find.text('while (i < 3) {'), findsOneWidget);
-    expect(find.text('The loop body will run.'), findsOneWidget);
 
-    // True, True, False, False are the right answers.
     for (final answer in ['True', 'True', 'False', 'False']) {
-      await tester.tap(find.widgetWithText(FilledButton, answer));
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(find.text('Correct!'), findsOneWidget);
-      await tester.tap(find.byType(FilledButton).last); // Continue / See result
-      await tester.pumpAndSettle();
+      await answerFlip(tester, answer);
     }
+    await tester.pumpAndSettle();
 
     expect(find.text('Drill passed!'), findsOneWidget);
     expect(find.text('4 / 4'), findsOneWidget);
+    expect(find.text('Next drill'), findsOneWidget);
+  });
+
+  testWidgets('flip drill: three wrong answers reach Failed', (tester) async {
+    await openLoopsDrill(tester, 'Will it loop again?');
+
+    for (final answer in ['False', 'False', 'True']) {
+      await answerFlip(tester, answer);
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('Drill failed'), findsOneWidget);
+    expect(find.text('You ran out of hearts.'), findsOneWidget);
+    expect(find.text('Next drill'), findsNothing);
   });
 
   testWidgets('flip drill: swiping the card right answers True', (
     tester,
   ) async {
-    await openFlipDrill(tester);
+    await openLoopsDrill(tester, 'Will it loop again?');
 
     await tester.drag(find.byKey(const Key('flip-card')), const Offset(300, 0));
+    await tester.pump(); // starts the animations
     await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('Correct!'), findsOneWidget);
   });
 
-  testWidgets('flip drill: wrong answer shows red feedback', (tester) async {
-    await openFlipDrill(tester);
+  testWidgets('flip drill: a short swipe springs back with no answer', (
+    tester,
+  ) async {
+    await openLoopsDrill(tester, 'Will it loop again?');
 
-    await tester.drag(
-      find.byKey(const Key('flip-card')),
-      const Offset(-300, 0),
-    );
+    await tester.drag(find.byKey(const Key('flip-card')), const Offset(40, 0));
+    await tester.pump(); // starts the animations
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('Not quite'), findsOneWidget);
-    // one heart is now empty
-    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 300)); // let the buzz finish
+    expect(find.text('Correct!'), findsNothing);
+    expect(find.text('Not quite'), findsNothing);
   });
 
-  testWidgets('flip drill: the close button asks Quit drill?', (tester) async {
-    await openFlipDrill(tester);
+  testWidgets('drill fails when the time runs out', (tester) async {
+    await openLoopsDrill(tester, 'Will it loop again?');
+
+    await tester.pump(const Duration(seconds: 46));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Drill failed'), findsOneWidget);
+    expect(find.text('Time is up.'), findsOneWidget);
+  });
+
+  testWidgets('the close button asks Quit drill?', (tester) async {
+    await openLoopsDrill(tester, 'Will it loop again?');
 
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
@@ -82,19 +116,20 @@ void main() {
 
     await tester.tap(find.text('Quit'));
     await tester.pumpAndSettle();
-    expect(find.text('Loops and termination'), findsWidgets); // topic path
+    expect(find.text('Find the bug'), findsOneWidget); // back on the topic path
   });
 
-  testWidgets('other drill types show Coming soon', (tester) async {
+  testWidgets('drills of other topics show Coming soon', (tester) async {
+    useTallScreen(tester);
     await tester.pumpWidget(const FlipTapCodeApp());
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Loops and termination'));
+    await tester.tap(find.text('Pointers and references'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Drag drill'), 100);
-    await tester.tap(find.text('Drag drill'));
-    await tester.pumpAndSettle();
+    expect(find.text('Soon'), findsNWidgets(4));
 
+    await tester.tap(find.text('Flip drill'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('coming soon'), findsOneWidget);
   });
 }
